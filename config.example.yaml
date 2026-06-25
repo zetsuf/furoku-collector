@@ -1,0 +1,66 @@
+# =====================================================================
+# 付録収集ボット 設定ファイル（サンプル）
+# このファイルを config.yaml にコピーして自分の値を入れてください。
+#   cp config.example.yaml config.yaml
+# config.yaml は .gitignore 済み（APIキーを含むため公開しない）
+# =====================================================================
+
+rakuten:
+  # 楽天ウェブサービスの applicationId（必須・無料 / 2026刷新後はUUID形式）
+  #   https://webservice.rakuten.co.jp/app/list で発行・確認
+  application_id: "YOUR_RAKUTEN_APP_ID"
+
+  # accessKey（必須・2026刷新で追加）。pk_ で始まる文字列。
+  #   applicationId と同じアプリ管理画面に表示される
+  access_key: "YOUR_ACCESS_KEY"
+
+  # Referer ヘッダー（新APIで必須）。アプリ登録時のURLに合わせる
+  referer: "http://localhost/"
+
+  # 楽天アフィリエイトID（任意）。設定すると取得URLが自動でアフィリンクになる
+  #   https://affiliate.rakuten.co.jp/ で取得（例: 1a2b3c4d.5e6f7g8h.xxxx.yyyy）
+  affiliate_id: ""
+
+  # 1雑誌あたり何件まで取得するか（直近の号を新しい順で）
+  hits_per_magazine: 5
+
+# 監視対象の女性誌リスト。title は楽天検索のタイトル部分一致に使う。
+# 出版社名は出力CSVのメタ情報＆将来のスクレイパー用。
+target_magazines:
+  - { title: "sweet",        publisher: "宝島社" }
+  - { title: "リンネル",      publisher: "宝島社" }
+  - { title: "InRed",        publisher: "宝島社" }
+  - { title: "steady",       publisher: "宝島社" }
+  - { title: "オトナミューズ", publisher: "宝島社" }
+  - { title: "VOCE",         publisher: "講談社" }
+  - { title: "with",         publisher: "講談社" }
+  - { title: "MAQUIA",       publisher: "集英社" }
+  - { title: "BAILA",        publisher: "集英社" }
+  - { title: "美ST",         publisher: "光文社" }
+  - { title: "CLASSY",       publisher: "光文社" }
+  - { title: "Oggi",         publisher: "小学館" }
+  - { title: "Domani",       publisher: "小学館" }
+  - { title: "GLOW",         publisher: "宝島社" }
+  - { title: "andGIRL",      publisher: "エムオン" }
+
+# 付録ありとみなすキーワード（タイトル/説明にこれが含まれる号だけ拾う）
+# 空配列にすると全号取得（フィルタなし）
+furoku_keywords:
+  - "付録"
+  - "特別付録"
+  - "豪華付録"
+
+output:
+  csv_path: "data/furoku.csv"
+
+# --- 出版社サイトの直接スクレイパー（任意・拡張用） ---
+# 規約/robots.txt を尊重し、低頻度で。selector は各サイトに合わせて調整。
+# enabled: false の間は実行されません。
+scrapers:
+  - name: "宝島社_次号予告"
+    enabled: false
+    url: "https://tkj.jp/"
+    list_selector: ".magazine-item"   # 各雑誌ブロックのCSSセレクタ（要調整）
+    title_selector: ".title"
+    date_selector: ".release-date"
+    furoku_selector: ".furoku"

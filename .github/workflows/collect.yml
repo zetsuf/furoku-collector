@@ -1,0 +1,47 @@
+name: collect-furoku
+
+# 毎日 JST 6:00（UTC 21:00）に自動収集。手動実行も可。
+on:
+  schedule:
+    - cron: "0 21 * * *"
+  workflow_dispatch:
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install -r requirements.txt
+
+      # config.yaml は非公開（.gitignore）なので、サンプルから生成し
+      # 秘密情報は GitHub Secrets から環境変数で注入する
+      - run: cp config.example.yaml config.yaml
+
+      - name: 収集実行
+        env:
+          RAKUTEN_APP_ID: ${{ secrets.RAKUTEN_APP_ID }}
+          RAKUTEN_ACCESS_KEY: ${{ secrets.RAKUTEN_ACCESS_KEY }}
+          RAKUTEN_AFFILIATE_ID: ${{ secrets.RAKUTEN_AFFILIATE_ID }}
+          RAKUTEN_REFERER: "https://rakuten.co.jp/"
+        run: |
+          python main.py
+          python upcoming.py 30
+
+      # 取得CSVを成果物として保存（30日間ダウンロード可）
+      - uses: actions/upload-artifact@v4
+        with:
+          name: furoku-data
+          path: data/*.csv
+
+      # ↓ データをリポジトリにコミットして履歴化したい場合は data/ を
+      #   .gitignore から外し、以下を有効化する
+      # - run: |
+      #     git config user.name "github-actions"
+      #     git config user.email "actions@github.com"
+      #     git add data/*.csv && git commit -m "update data" || echo "no change"
+      #     git push
