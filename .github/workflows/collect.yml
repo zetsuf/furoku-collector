@@ -1,9 +1,12 @@
 name: collect-furoku
 
-# 毎日 JST 6:00（UTC 21:00）に自動収集。手動実行も可。
+# 収集はローカルのタスクスケジューラ(run.bat)で実施しているため、
+# クラウドの定期実行は停止中（手動実行のみ）。
+# クラウドで自動運用したい場合は、リポジトリに Secrets
+# (RAKUTEN_APP_ID / RAKUTEN_ACCESS_KEY) を登録し、下の schedule を有効化する。
 on:
-  schedule:
-    - cron: "0 21 * * *"
+  # schedule:
+  #   - cron: "0 21 * * *"   # 毎日 JST 6:00（UTC 21:00）
   workflow_dispatch:
 
 jobs:
